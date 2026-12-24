@@ -15,6 +15,8 @@ out = HERE / "shots_v2"
 out.mkdir(exist_ok=True)
 
 cases = [
+    ("phone-intro", "paused=1&intro=1&t=1.2&w=390&h=844", (390, 844)),
+    ("phone-igniting", "paused=1&skipIntro=1&reveal=0.58&t=2.0&yaw=0.22&w=390&h=844", (390, 844)),
     ("phone-hero", "paused=1&t=3.2&yaw=0.22&w=390&h=844", (390, 844)),
     ("phone-wish", "paused=1&t=3.2&open=0&w=390&h=844", (390, 844)),
     ("phone-finale", "paused=1&t=3.2&finale=1&w=390&h=844", (390, 844)),

@@ -68,7 +68,11 @@ html,body{
   justify-content:space-between;
   pointer-events:none;
   z-index:10;
+  opacity:0;
+  transition:opacity .9s ease;
 }
+.topbar.show{opacity:1}
+.topbar.show .top-actions{pointer-events:auto}
 .hint{
   margin:0;
   font-size:12.5px;
@@ -82,7 +86,109 @@ html,body{
 .top-actions{
   display:flex;
   gap:8px;
-  pointer-events:auto;
+  pointer-events:none;
+}
+
+/* Opening tap-to-light ceremony */
+.intro-gate{
+  position:fixed;
+  inset:0;
+  z-index:25;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  text-align:center;
+  cursor:pointer;
+  transition:opacity .75s ease, transform .85s cubic-bezier(.2,.7,.2,1);
+}
+.intro-gate.leaving{
+  opacity:0;
+  transform:scale(1.04);
+  pointer-events:none;
+}
+.intro-gate.hidden{display:none}
+.intro-star-wrap{
+  position:relative;
+  width:104px;
+  height:104px;
+  display:grid;
+  place-items:center;
+  margin-bottom:26px;
+}
+.intro-ring{
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  border:1px solid rgba(247,217,150,.36);
+  animation:intro-pulse 2.8s ease-out infinite;
+}
+.intro-ring.r2{
+  animation-delay:1.4s;
+}
+.intro-glow{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,244,212,.45) 0%, rgba(247,217,150,.14) 44%, rgba(247,217,150,0) 72%);
+  animation:intro-breathe 3.2s ease-in-out infinite;
+}
+.intro-star{
+  position:relative;
+  width:34px;
+  height:34px;
+  color:#fff8e4;
+  filter:drop-shadow(0 0 12px rgba(247,217,150,.75));
+}
+.intro-year{
+  margin:0 0 8px;
+  font-family:var(--serif);
+  font-size:12px;
+  letter-spacing:.30em;
+  text-indent:.30em;
+  color:rgba(247,217,150,.78);
+}
+.intro-title{
+  margin:0;
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(20px, 5.4vw, 26px);
+  line-height:1.4;
+  letter-spacing:.14em;
+  text-indent:.14em;
+  color:var(--ivory);
+  text-shadow:0 2px 20px rgba(247,217,150,.20);
+}
+.intro-sub{
+  margin:10px 0 0;
+  font-size:13px;
+  letter-spacing:.06em;
+  color:rgba(169,180,204,.84);
+}
+.intro-silent{
+  position:absolute;
+  bottom:calc(28px + env(safe-area-inset-bottom));
+  padding:8px 16px;
+  border:0;
+  background:transparent;
+  color:rgba(169,180,204,.64);
+  font:inherit;
+  font-size:12.5px;
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+.intro-silent:hover,.intro-silent:focus-visible{
+  color:var(--ivory);
+  outline:none;
+}
+@keyframes intro-pulse{
+  0%{transform:scale(.76);opacity:.65}
+  100%{transform:scale(1.55);opacity:0}
+}
+@keyframes intro-breathe{
+  0%,100%{transform:scale(.92);opacity:.78}
+  50%{transform:scale(1.08);opacity:1}
 }
 .icon-btn{
   width:38px;
@@ -319,7 +425,8 @@ body.wide .topbar{left:54%;right:20px}
 body.wide .hint{max-width:none}
 
 @media (prefers-reduced-motion:reduce){
-  .footer,.hint,.letter-backdrop,.letter-card{transition:none}
+  .footer,.topbar,.hint,.letter-backdrop,.letter-card,.intro-gate{transition:none}
+  .intro-ring,.intro-glow{animation:none}
 }
 </style>
 </head>
@@ -328,10 +435,10 @@ body.wide .hint{max-width:none}
   <canvas id="scene" tabindex="0" role="img" aria-label="一棵由暖金与松绿流光粒子组成的立体圣诞树。拖动旋转，点击树身绽放星尘，点亮树上五颗心愿光球可拆开圣诞信笺。"></canvas>
   <div class="veil"></div>
 
-  <div class="topbar">
+  <div class="topbar" id="topbar">
     <p class="hint" id="hint">滑动转动，点亮 5 颗光球拆心愿</p>
     <div class="top-actions">
-      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="false" aria-label="开启或关闭八音盒音效" title="八音盒音效">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="false" aria-label="开启或关闭《知足》八音盒" title="《知足》八音盒">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/>
           <circle cx="6" cy="18" r="3"/>
@@ -345,6 +452,21 @@ body.wide .hint{max-width:none}
         </svg>
       </button>
     </div>
+  </div>
+
+  <div class="intro-gate" id="intro-gate" role="button" tabindex="0" aria-label="轻点为你点亮 2026 的圣诞树并开启八音盒">
+    <div class="intro-star-wrap" aria-hidden="true">
+      <span class="intro-glow"></span>
+      <span class="intro-ring"></span>
+      <span class="intro-ring r2"></span>
+      <svg class="intro-star" viewBox="0 0 40 40" fill="currentColor">
+        <path d="M20 2 L22.9 15.2 L36 18 L22.9 20.8 L20 34 L17.1 20.8 L4 18 L17.1 15.2 Z"/>
+      </svg>
+    </div>
+    <p class="intro-year">2026</p>
+    <p class="intro-title">轻点，为你点亮这棵树</p>
+    <p class="intro-sub">伴随《知足》八音盒缓缓亮起</p>
+    <button type="button" class="intro-silent" id="btn-silent">静音点亮</button>
   </div>
 
   <footer class="footer" id="footer">
@@ -665,76 +787,168 @@ body.wide .hint{max-width:none}
     }));
   }
 
-  /* ===== 轻量 Web Audio 八音盒音效（零外部音频文件） ===== */
+  /* ===== 轻量 Web Audio 五月天《知足》八音盒（零外部音频文件） ===== */
   let audioCtx = null;
+  let audioOut = null;
   let soundEnabled = false;
   let melodyTimer = null;
   let melodyStep = 0;
-  // 温柔的五声音阶与平安夜/圣诞八音盒旋律（Hz）
-  const CHIME_SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
-  const MUSIC_BOX = [
-    [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
-    [440.00, 1], [440.00, 1], [440.00, 1], [587.33, 1], [587.33, 0.5], [659.25, 0.5],
-    [587.33, 0.5], [523.25, 0.5], [493.88, 1], [392.00, 1], [392.00, 1], [659.25, 1],
-    [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 1], [440.00, 1],
-    [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2]
+
+  // C 大调甜美八音盒音区（Hz）
+  const N = {
+    E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+    C6: 1046.50, D6: 1174.66
+  };
+  const CHIME_SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6];
+
+  // 五月天《知足》主歌 + 副歌双声部八音盒乐谱：[主旋律音(可为0休止), 时值(八分音符为单位), 伴奏低音和弦数组]
+  const BEAT_MS = 385; // ~78 BPM 温柔抒情八音盒速度
+  const ZHIZU_SCORE = [
+    // 前奏两拍轻盈分解和弦（C -> G/B 铺垫入场）
+    [N.G4, 1, [N.C4]], [N.C5, 1, null], [N.E5, 1, [N.G4]], [N.G5, 1, null],
+    [N.G4, 1, [N.B3]], [N.B4, 1, null], [N.D5, 2, [N.G4]],
+
+    // 怎么去拥有 一道彩虹 (1 7, 1 5, 5, | 1 7, 1 3)
+    [N.C5, 1, [N.C4, N.E4]], [N.B4, 1, null], [N.C5, 1, [N.G4]], [N.G4, 1, null],
+    [N.G4, 2, [N.B3, N.G4]], [N.C5, 1, null], [N.B4, 1, [N.D4]],
+    [N.C5, 1, [N.A3, N.E4]], [N.E5, 3, [N.C4]],
+    [0, 2, [N.E3, N.B3]], [0, 2, [N.G4]],
+
+    // 怎么去拥抱 一夏天的风 (1 7, 1 5, 3, | 6, 6, 7, 1 2)
+    [N.C5, 1, [N.F3, N.C4]], [N.B4, 1, null], [N.C5, 1, [N.A4]], [N.G4, 1, null],
+    [N.E4, 2, [N.E3, N.C4]], [N.A4, 1, [N.G4]], [N.A4, 1, null],
+    [N.B4, 1, [N.D4, N.F4]], [N.C5, 1, [N.A4]], [N.D5, 2, [N.G3, N.D4]],
+    [0, 2, [N.B3, N.G4]], [0, 2, null],
+
+    // 天上的星星 笑地上的人 (1 7, 1 5, 5, | 1 7, 1 3 3)
+    [N.C5, 1, [N.C4, N.E4]], [N.B4, 1, null], [N.C5, 1, [N.G4]], [N.G4, 1, null],
+    [N.G4, 2, [N.B3, N.G4]], [N.C5, 1, null], [N.B4, 1, [N.D4]],
+    [N.C5, 1, [N.A3, N.E4]], [N.E5, 1, null], [N.E5, 2, [N.C4]],
+    [0, 2, [N.E3, N.B3]], [0, 2, [N.G4]],
+
+    // 总是不能懂 不能觉得足够 (2 1 6, 1 5, | 6, 7, 1 2 2)
+    [N.D5, 1, [N.F3, N.C4]], [N.C5, 1, null], [N.A4, 1, [N.F4]], [N.C5, 1, null],
+    [N.G4, 2, [N.E3, N.C4]], [N.A4, 1, [N.G4]], [N.B4, 1, null],
+    [N.C5, 1, [N.D4, N.F4]], [N.D5, 3, [N.G3, N.D4]],
+    [0, 2, [N.B3, N.G4]], [0, 2, null],
+
+    // 副歌：当一阵风吹来 风筝飞上天空 (3 4 5 5 1' | 7 6 5 5 3)
+    [N.E5, 1, [N.C4, N.G4]], [N.F5, 1, null], [N.G5, 2, [N.E4]],
+    [N.G5, 1, [N.B3, N.G4]], [N.C6, 3, [N.D4]],
+    [N.B5, 1, [N.A3, N.E4]], [N.A5, 1, null], [N.G5, 2, [N.C4]],
+    [N.G5, 1, [N.E3, N.B3]], [N.E5, 3, [N.G4]],
+
+    // 为了你而祈祷 而祝福而感动 (3 3 4 5 5 1' | 1' 7 6 5 3 2)
+    [N.E5, 1, [N.F3, N.C4]], [N.E5, 0.5, null], [N.F5, 0.5, null], [N.G5, 1, [N.A4]], [N.G5, 1, null],
+    [N.C6, 2, [N.E3, N.C4]], [N.C6, 1, [N.G4]], [N.B5, 1, null],
+    [N.A5, 1, [N.D4, N.F4]], [N.G5, 1, [N.A4]], [N.E5, 1, null], [N.D5, 3, [N.G3, N.D4]],
+    [0, 2, [N.B3, N.G4]],
+
+    // 终于你身影 消失在人海尽头 才发现笑着哭最痛
+    [N.E5, 1, [N.C4, N.G4]], [N.F5, 1, null], [N.G5, 1, [N.E4]], [N.G5, 1, null],
+    [N.C6, 2, [N.B3, N.G4]], [N.B5, 1, [N.D4]], [N.A5, 1, null],
+    [N.G5, 1, [N.A3, N.E4]], [N.G5, 1, null], [N.E5, 1, [N.C4]], [N.D5, 1, null],
+    [N.C5, 1, [N.F3, N.C4]], [N.D5, 1, null], [N.E5, 1, [N.A4]], [N.F5, 1, null],
+    [N.E5, 1, [N.G3, N.D4]], [N.D5, 1, [N.B3]], [N.C5, 4, [N.C4, N.E4, N.G4]],
+    [0, 4, null]
   ];
+
   function ensureAudio() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
+      if (AC) {
+        audioCtx = new AC();
+        // 温柔低通 + 轻微冬夜空间延迟残响
+        const master = audioCtx.createGain();
+        master.gain.value = 0.85;
+        const lpf = audioCtx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.value = 3400;
+        const delay = audioCtx.createDelay(0.6);
+        delay.delayTime.value = 0.27;
+        const fb = audioCtx.createGain();
+        fb.gain.value = 0.20;
+        const wet = audioCtx.createGain();
+        wet.gain.value = 0.22;
+
+        lpf.connect(master);
+        lpf.connect(delay);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(wet);
+        wet.connect(master);
+        master.connect(audioCtx.destination);
+        audioOut = lpf;
+      }
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-  function playBell(freq, vol = 0.055, dur = 1.4, delay = 0) {
-    if (!soundEnabled) return;
+
+  function playBell(freq, vol = 0.055, dur = 1.6, delay = 0) {
+    if (!soundEnabled || !freq) return;
     const ac = ensureAudio();
-    if (!ac) return;
+    if (!ac || !audioOut) return;
     const t0 = ac.currentTime + delay;
     const osc = ac.createOscillator();
-    const over = ac.createOscillator();
+    const over2 = ac.createOscillator();
+    const ping3 = ac.createOscillator();
     const gain = ac.createGain();
+    const g2 = ac.createGain();
+    const g3 = ac.createGain();
+
     osc.type = 'sine';
-    over.type = 'triangle';
+    over2.type = 'triangle';
+    ping3.type = 'sine';
     osc.frequency.setValueAtTime(freq, t0);
-    over.frequency.setValueAtTime(freq * 2, t0);
-    const overGain = ac.createGain();
-    overGain.gain.setValueAtTime(0.18, t0);
+    over2.frequency.setValueAtTime(freq * 2, t0);
+    ping3.frequency.setValueAtTime(freq * 3, t0);
+
+    g2.gain.setValueAtTime(0.14, t0);
+    g3.gain.setValueAtTime(0.055, t0);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
     osc.connect(gain);
-    over.connect(overGain);
-    overGain.connect(gain);
-    gain.connect(ac.destination);
-    osc.start(t0);
-    over.start(t0);
-    osc.stop(t0 + dur + 0.05);
-    over.stop(t0 + dur + 0.05);
+    over2.connect(g2); g2.connect(gain);
+    ping3.connect(g3); g3.connect(gain);
+    gain.connect(audioOut);
+
+    osc.start(t0); over2.start(t0); ping3.start(t0);
+    osc.stop(t0 + dur + 0.06);
+    over2.stop(t0 + dur + 0.06);
+    ping3.stop(t0 + 0.14);
   }
+
   function playSparkChime() {
     const f = CHIME_SCALE[(Math.random() * CHIME_SCALE.length) | 0];
-    playBell(f, 0.05, 1.1, 0);
-    playBell(f * 1.5, 0.02, 0.9, 0.06);
+    playBell(f, 0.05, 1.15, 0);
+    playBell(f * 1.5, 0.02, 0.95, 0.06);
   }
   function playWishChord(isFinale) {
-    const notes = isFinale ? [523.25, 659.25, 783.99, 987.77, 1046.50] : [523.25, 659.25, 783.99, 1046.50];
-    notes.forEach((f, i) => playBell(f, 0.05, 1.9, i * 0.08));
+    const notes = isFinale ? [N.C5, N.E5, N.G5, N.B5, N.C6] : [N.C5, N.E5, N.G5, N.C6];
+    notes.forEach((f, i) => playBell(f, 0.048, 2.0, i * 0.08));
   }
   function scheduleMusicBox() {
     if (!soundEnabled) return;
-    const [freq, beats] = MUSIC_BOX[melodyStep % MUSIC_BOX.length];
-    playBell(freq * 1.5, 0.032, 1.45, 0);
+    const [mel, beats, bass] = ZHIZU_SCORE[melodyStep % ZHIZU_SCORE.length];
+    if (mel) playBell(mel, 0.056, Math.max(1.25, beats * 0.65), 0);
+    if (bass) bass.forEach((bf, i) => playBell(bf, 0.024, 1.85, i * 0.03));
     melodyStep++;
-    melodyTimer = setTimeout(scheduleMusicBox, beats * 430);
+    melodyTimer = setTimeout(scheduleMusicBox, beats * BEAT_MS);
   }
-  function setSound(on) {
+  function setSound(on, resetSong) {
     soundEnabled = on;
     const btn = document.getElementById('btn-sound');
     btn.setAttribute('aria-pressed', String(on));
     if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
     if (on) {
+      if (resetSong) melodyStep = 0;
       ensureAudio();
       scheduleMusicBox();
     }
@@ -974,8 +1188,11 @@ body.wide .hint{max-width:none}
   /* ===== 交互与状态 ===== */
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
+  const topbarEl = document.getElementById('topbar');
   const footerEl = document.getElementById('footer');
   const hintEl = document.getElementById('hint');
+  const introEl = document.getElementById('intro-gate');
+  const silentBtn = document.getElementById('btn-silent');
   const wishBtn = document.getElementById('btn-wish');
   const backdropEl = document.getElementById('letter-backdrop');
   const cardEl = document.getElementById('letter-card');
@@ -989,6 +1206,8 @@ body.wide .hint{max-width:none}
   const params = new URLSearchParams(location.search);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pausedMode = params.has('paused');
+  const forceIntro = params.has('intro');
+  const skipIntro = !forceIntro && (pausedMode || params.has('open') || params.has('finale') || params.has('skipIntro'));
 
   const state = {
     yaw: params.has('yaw') ? parseFloat(params.get('yaw')) : 0.18,
@@ -1001,12 +1220,31 @@ body.wide .hint{max-width:none}
     snow: params.get('snow') !== '0',
     lightsMix: params.get('lights') === '0' ? 0 : 1,
     snowMix: params.get('snow') === '0' ? 0 : 1,
-    reveal: pausedMode || reducedMotion ? 1.4 : 0,
+    ignited: skipIntro,
+    crownPopped: skipIntro,
+    reveal: params.has('reveal') ? parseFloat(params.get('reveal')) : (skipIntro ? 1.4 : 0),
     finaleShown: false,
     finalePulse: 0,
     activeWish: -1, // -1 none, 0..4 orb, 99 finale
     openedCount: 0
   };
+
+  function igniteTree(withSound) {
+    if (state.ignited) return;
+    state.ignited = true;
+    state.crownPopped = reducedMotion;
+    state.reveal = reducedMotion ? 1.4 : 0.01;
+    introEl.classList.add('leaving');
+    setTimeout(() => introEl.classList.add('hidden'), 780);
+    if (withSound) setSound(true, true);
+    if (reducedMotion) {
+      footerEl.classList.add('show');
+      topbarEl.classList.add('show');
+    } else {
+      // 从地面先扬起一圈金色唤醒星尘
+      spawnBurst(0, 0.35, 0, 22, true);
+    }
+  }
 
   let W = 0, H = 0, wide = false;
   const ptrs = new Map();
@@ -1258,7 +1496,7 @@ body.wide .hint{max-width:none}
     const center = project(0, 0, 0, tmpPt);
     const rx = 2.05 * center.k;
     const ry = rx * Math.max(0.16, Math.abs(cam.sp) + 0.14);
-    const lm = 0.25 + 0.75 * state.lightsMix;
+    const lm = (0.25 + 0.75 * state.lightsMix) * (0.08 + 0.92 * smooth(state.reveal / 0.45));
     ctx.save();
     ctx.translate(center.x, center.y);
     ctx.scale(1, ry / Math.max(1, rx));
@@ -1483,9 +1721,29 @@ body.wide .hint{max-width:none}
     simTime += dt;
 
     if (!pausedMode) {
-      if (state.reveal < 1.35) {
-        state.reveal += dt * 0.52;
-        if (state.reveal > 0.72) footerEl.classList.add('show');
+      if (state.ignited && state.reveal < 1.38) {
+        const prevRev = state.reveal;
+        state.reveal += dt * 0.44;
+        // 螺旋上升光波前沿持续撒出微细星尘，仪式感拉满
+        if (state.reveal > 0.04 && state.reveal < 0.98 && Math.random() < 0.72) {
+          const h = clamp(state.reveal / 0.96, 0.02, 0.98);
+          const th = h * TAU * 5.2;
+          const r = treeOuterRadius(h, th) + 0.06;
+          const sy = TREE_BASE_Y + h * TREE_H;
+          sparks.push({
+            x: r * Math.cos(th), y: sy, z: r * Math.sin(th),
+            vx: (Math.random() - 0.5) * 0.45, vy: 0.25 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.45,
+            age: 0, life: 0.65 + Math.random() * 0.55, size: 0.028 + Math.random() * 0.032, spr: 0
+          });
+        }
+        if (!state.crownPopped && prevRev < 0.96 && state.reveal >= 0.96) {
+          state.crownPopped = true;
+          spawnBurst(0, TREE_BASE_Y + TREE_H + 0.06, 0, 34, true);
+        }
+        if (state.reveal > 0.82) {
+          footerEl.classList.add('show');
+          topbarEl.classList.add('show');
+        }
       }
       if (state.finalePulse > 0) state.finalePulse = Math.max(0, state.finalePulse - dt * 0.45);
       state.lightsMix += ((state.lights ? 1 : 0) - state.lightsMix) * Math.min(1, dt * 5);
@@ -1607,12 +1865,24 @@ body.wide .hint{max-width:none}
   });
 
   wishBtn.addEventListener('click', () => openNextWish());
-  document.getElementById('btn-sound').addEventListener('click', () => setSound(!soundEnabled));
+  document.getElementById('btn-sound').addEventListener('click', () => setSound(!soundEnabled, false));
   document.getElementById('btn-reset').addEventListener('click', () => {
     state.targetYaw = 0.18;
     state.targetPitch = 0.14;
     state.zoom = 1;
     state.vyaw = 0;
+  });
+
+  introEl.addEventListener('click', (e) => {
+    if (e.target === silentBtn) return;
+    igniteTree(true);
+  });
+  introEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); igniteTree(true); }
+  });
+  silentBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    igniteTree(false);
   });
 
   cardCloseEl.addEventListener('click', closeWishCard);
@@ -1635,7 +1905,11 @@ body.wide .hint{max-width:none}
   // 初始化状态参数（用于确定性截图验收）
   document.querySelector('[data-key="lights"]').setAttribute('aria-pressed', String(state.lights));
   document.querySelector('[data-key="snow"]').setAttribute('aria-pressed', String(state.snow));
-  if (pausedMode || reducedMotion) footerEl.classList.add('show');
+  if (skipIntro) {
+    introEl.classList.add('hidden');
+    footerEl.classList.add('show');
+    topbarEl.classList.add('show');
+  }
   if (params.has('open')) {
     const idx = parseInt(params.get('open'), 10);
     if (idx >= 0 && idx < WISHES.length) openWishCard(idx);

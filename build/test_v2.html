@@ -11,7 +11,16 @@ f.onload = async () => {
   const errs = [];
   w.addEventListener('error', (e) => errs.push(e.message));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  await wait(300);
+  await wait(250);
+
+  const intro = d.getElementById('intro-gate');
+  const btnSound = d.getElementById('btn-sound');
+  ok('intro gate visible on load', !intro.classList.contains('hidden') && !intro.classList.contains('leaving'));
+
+  intro.click();
+  ok('tap intro ignites and enables music', intro.classList.contains('leaving') && btnSound.getAttribute('aria-pressed') === 'true');
+  await wait(150);
+
   const btnWish = d.getElementById('btn-wish');
   const btnNext = d.getElementById('card-next');
   const btnClose = d.getElementById('card-close');
@@ -34,6 +43,8 @@ f.onload = async () => {
   bs.click();
   ok('toggle snow off', bs.getAttribute('aria-pressed') === 'false');
   bs.click();
+  btnSound.click();
+  ok('mute music box', btnSound.getAttribute('aria-pressed') === 'false');
   const c = d.getElementById('scene');
   c.dispatchEvent(new w.PointerEvent('pointerdown', { pointerId: 1, clientX: 195, clientY: 360, bubbles: true }));
   c.dispatchEvent(new w.PointerEvent('pointerup', { pointerId: 1, clientX: 195, clientY: 360, bubbles: true }));

@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<iframe id="f" width="390" height="844" src="../index.html"></iframe>
+<pre id="log"></pre>
+<script>
+const f = document.getElementById('f');
+const out = [];
+const ok = (name, cond, detail) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
+f.onload = async () => {
+  const w = f.contentWindow, d = w.document;
+  const errs = [];
+  w.addEventListener('error', (e) => errs.push(e.message));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(300);
+  const btnWish = d.getElementById('btn-wish');
+  const btnNext = d.getElementById('card-next');
+  const btnClose = d.getElementById('card-close');
+  const title = d.getElementById('card-title');
+  const backdrop = d.getElementById('letter-backdrop');
+  btnWish.click();
+  ok('open wish 1', backdrop.classList.contains('open') && title.textContent === '辛苦啦', title.textContent);
+  for (let i = 0; i < 4; i++) btnNext.click();
+  ok('open wish 5', title.textContent === '围巾与这个冬天' && btnNext.textContent === '开启终章', title.textContent + ' / ' + btnNext.textContent);
+  btnNext.click();
+  ok('open finale', title.textContent === '2026 圣诞快乐' && btnWish.textContent === '圣诞终章', title.textContent + ' / ' + btnWish.textContent);
+  btnClose.click();
+  ok('close card', !backdrop.classList.contains('open'));
+  const bl = d.querySelector('[data-key="lights"]');
+  bl.click();
+  ok('toggle lights off', bl.getAttribute('aria-pressed') === 'false');
+  bl.click();
+  ok('toggle lights on', bl.getAttribute('aria-pressed') === 'true');
+  const bs = d.querySelector('[data-key="snow"]');
+  bs.click();
+  ok('toggle snow off', bs.getAttribute('aria-pressed') === 'false');
+  bs.click();
+  const c = d.getElementById('scene');
+  c.dispatchEvent(new w.PointerEvent('pointerdown', { pointerId: 1, clientX: 195, clientY: 360, bubbles: true }));
+  c.dispatchEvent(new w.PointerEvent('pointerup', { pointerId: 1, clientX: 195, clientY: 360, bubbles: true }));
+  ok('tap tree no error', errs.length === 0, errs.join('; '));
+  document.getElementById('log').textContent = out.join('\n');
+};
+</script>

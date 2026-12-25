@@ -438,7 +438,7 @@ body.wide .hint{max-width:none}
   <div class="topbar" id="topbar">
     <p class="hint" id="hint">滑动转动，点亮 5 颗光球拆心愿</p>
     <div class="top-actions">
-      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="false" aria-label="开启或关闭《知足》八音盒" title="《知足》八音盒">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="false" aria-label="开启或关闭《知足》旋律" title="《知足》旋律">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/>
           <circle cx="6" cy="18" r="3"/>
@@ -465,7 +465,7 @@ body.wide .hint{max-width:none}
     </div>
     <p class="intro-year">2026</p>
     <p class="intro-title">轻点，为你点亮这棵树</p>
-    <p class="intro-sub">伴随《知足》八音盒缓缓亮起</p>
+    <p class="intro-sub">伴随《知足》旋律缓缓亮起</p>
     <button type="button" class="intro-silent" id="btn-silent">静音点亮</button>
   </div>
 
@@ -555,9 +555,9 @@ body.wide .hint{max-width:none}
   ];
 
   const FINALE_WISH = {
-    label: '平安夜终章',
+    label: '圣诞终章',
     title: '2026 圣诞快乐',
-    body: '谢谢你这一年把那么多开心、委屈和粘人的瞬间都交给我。平安夜快乐，明天和往后的每一天，我都一直在。'
+    body: '谢谢你这一年把那么多开心、委屈和粘人的瞬间都交给我。圣诞快乐，今天和往后的每一天，我都一直在。'
   };
 
   /* ===== 常量与工具 ===== */
@@ -787,54 +787,59 @@ body.wide .hint{max-width:none}
     }));
   }
 
-  /* ===== 轻量 Web Audio 五月天《知足》八音盒（零外部音频文件） ===== */
+  /* ===== 轻量 Web Audio 五月天《知足》纯原旋律（对照正谱 4/4 F大调 78 BPM，零伴奏） ===== */
   let audioCtx = null;
   let audioOut = null;
   let soundEnabled = false;
-  let melodyTimer = null;
+  let schedulerId = null;
   let melodyStep = 0;
+  let nextNoteTime = 0;
 
-  // C 大调甜美八音盒音区（Hz）
+  // F 大调标准十二平均律音高（Hz），与正式钢琴五线谱一一对应
   const N = {
-    E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
-    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-    C6: 1046.50, D6: 1174.66
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
   };
-  const CHIME_SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6];
+  const CHIME_SCALE = [N.F4, N.G4, N.A4, N.C5, N.D5, N.F5, N.G5];
 
-  // 五月天《知足》纯主旋律八音盒乐谱（无伴奏）：[主旋律音(0为休止), 时值(八分音符为单位)]
-  const BEAT_MS = 385; // ~78 BPM 温柔抒情八音盒速度
+  // 对照正谱（4/4拍，四分音符=1.0拍，♩=78 BPM）逐小节纯主旋律，无任何改编与伴奏
+  const QUARTER_SEC = 60 / 78;
   const ZHIZU_SCORE = [
-    // 怎么去拥有 一道彩虹
-    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.G4, 2],
-    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.E5, 3], [0, 2],
+    // 主歌1：怎么去拥有 / 一道彩虹 / 怎么去拥抱 / 一夏天的风
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C5, 1], [N.C5, 1],
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.A4, 2],
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C4, 1], [N.A4, 1],
+    [N.G4, 0.5], [N.D4, 0.5], [N.E4, 0.5], [N.F4, 0.5], [N.G4, 2],
 
-    // 怎么去拥抱 一夏天的风
-    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.E4, 2],
-    [N.A4, 1], [N.A4, 1], [N.B4, 1], [N.C5, 1], [N.D5, 3], [0, 2],
+    // 天上的星星笑 / 地上的人 / 总是不能懂不 / 能觉得足够
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C5, 1], [N.C5, 0.5], [N.C5, 0.5],
+    [N.D5, 1], [N.E5, 0.5], [N.D5, 0.5], [N.A4, 2],
+    [N.D5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.C5, 1], [N.A4, 0.5], [N.A4, 0.5],
+    [N.Bb4, 0.5], [N.A4, 0.5], [N.D4, 0.5], [N.G4, 0.5], [N.F4, 2],
 
-    // 天上的星星 笑地上的人
-    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.G4, 2],
-    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.E5, 1], [N.E5, 3], [0, 2],
+    // 主歌2：如果我爱上 / 你的笑容 / 要怎么收藏 / 要怎么拥有
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C5, 1], [N.C5, 1],
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.A4, 2],
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C4, 1], [N.A4, 1],
+    [N.G4, 0.5], [N.D4, 0.5], [N.E4, 0.5], [N.F4, 0.5], [N.G4, 2],
 
-    // 总是不能懂 不能觉得足够
-    [N.D5, 1], [N.C5, 1], [N.A4, 1], [N.C5, 1], [N.G4, 2],
-    [N.A4, 1], [N.B4, 1], [N.C5, 1], [N.D5, 3], [0, 2],
+    // 如果你快乐 / 不是为我 / 会不会放手其 / 实才是拥有当一阵
+    [N.F4, 1], [N.E4, 0.5], [N.F4, 0.5], [N.C5, 1], [N.C5, 1],
+    [N.D5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.C5, 2],
+    [N.D5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.C5, 1], [N.A4, 0.5], [N.A4, 0.5],
+    [N.Bb4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.G4, 0.5], [N.F4, 0.5], [N.C5, 0.5], [N.F5, 0.5], [N.E5, 0.5],
 
-    // 当一阵风吹来 风筝飞上天空
-    [N.E5, 1], [N.F5, 1], [N.G5, 2], [N.G5, 1], [N.C6, 3],
-    [N.B5, 1], [N.A5, 1], [N.G5, 2], [N.G5, 1], [N.E5, 3], [0, 1],
+    // 副歌：风吹来风筝飞 / 上天空为了 / 你而祈祷而祝 / 福而感动终于你
+    [N.D5, 1], [N.Bb4, 1], [N.G4, 0.5], [N.G4, 0.5], [N.E5, 0.5], [N.D5, 0.5],
+    [N.C5, 1], [N.G4, 1], [N.F4, 1], [N.G4, 0.5], [N.A4, 0.5],
+    [N.Bb4, 1], [N.Bb4, 0.5], [N.D5, 0.5], [N.C5, 1], [N.A4, 0.5], [N.G4, 0.5],
+    [N.A4, 1], [N.Bb4, 0.5], [N.Bb4, 0.5], [N.C5, 0.5], [N.F4, 0.5], [N.F5, 0.5], [N.E5, 0.5],
 
-    // 为了你而祈祷 而祝福而感动
-    [N.E5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.G5, 1], [N.G5, 1], [N.C6, 2],
-    [N.C6, 1], [N.B5, 1], [N.A5, 1], [N.G5, 1], [N.E5, 1], [N.D5, 3], [0, 1.5],
-
-    // 终于你身影 消失在人海尽头 才发现笑着哭最痛
-    [N.E5, 1], [N.F5, 1], [N.G5, 1], [N.G5, 1], [N.C6, 2],
-    [N.B5, 1], [N.A5, 1], [N.G5, 1], [N.G5, 1], [N.E5, 1], [N.D5, 2],
-    [N.C5, 1], [N.D5, 1], [N.E5, 1], [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 4],
-    [0, 3]
+    // 身影消失在 / 人海尽头才发 / 现笑着哭最 / 痛
+    [N.D5, 1], [N.Bb4, 1], [N.E5, 0.5], [N.F5, 0.5], [N.G5, 1],
+    [N.C5, 1], [N.G5, 0.5], [N.E5, 0.5], [N.F5, 1.5], [N.D5, 0.25], [N.E5, 0.25],
+    [N.F5, 1.5], [N.D5, 0.25], [N.E5, 0.25], [N.F5, 1.5], [N.G5, 0.5],
+    [N.C5, 3], [0, 1]
   ];
 
   function ensureAudio() {
@@ -842,18 +847,18 @@ body.wide .hint{max-width:none}
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         audioCtx = new AC();
-        // 温柔低通 + 极轻冬夜残响
+        // 温润原声钢琴低通 + 极淡冬夜空间感
         const master = audioCtx.createGain();
-        master.gain.value = 0.88;
+        master.gain.value = 0.92;
         const lpf = audioCtx.createBiquadFilter();
         lpf.type = 'lowpass';
-        lpf.frequency.value = 3400;
-        const delay = audioCtx.createDelay(0.6);
-        delay.delayTime.value = 0.25;
+        lpf.frequency.value = 2800;
+        const delay = audioCtx.createDelay(0.5);
+        delay.delayTime.value = 0.22;
         const fb = audioCtx.createGain();
-        fb.gain.value = 0.14;
+        fb.gain.value = 0.12;
         const wet = audioCtx.createGain();
-        wet.gain.value = 0.16;
+        wet.gain.value = 0.14;
 
         lpf.connect(master);
         lpf.connect(delay);
@@ -869,69 +874,84 @@ body.wide .hint{max-width:none}
     return audioCtx;
   }
 
-  function playBell(freq, vol = 0.055, dur = 1.6, delay = 0) {
+  // 温润清澈的轻钢/钢片琴单音（精确到 AudioContext 采样时刻）
+  function playToneAt(freq, when, vol = 0.11, dur = 1.35) {
     if (!soundEnabled || !freq) return;
     const ac = ensureAudio();
     if (!ac || !audioOut) return;
-    const t0 = ac.currentTime + delay;
-    const osc = ac.createOscillator();
-    const over2 = ac.createOscillator();
-    const ping3 = ac.createOscillator();
-    const gain = ac.createGain();
+    const t0 = Math.max(ac.currentTime, when);
+
+    const osc1 = ac.createOscillator();
+    const osc2 = ac.createOscillator();
+    const osc3 = ac.createOscillator();
+    const env = ac.createGain();
     const g2 = ac.createGain();
     const g3 = ac.createGain();
 
-    osc.type = 'sine';
-    over2.type = 'triangle';
-    ping3.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    over2.frequency.setValueAtTime(freq * 2, t0);
-    ping3.frequency.setValueAtTime(freq * 3, t0);
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    osc3.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, t0);
+    osc2.frequency.setValueAtTime(freq * 2, t0);
+    osc3.frequency.setValueAtTime(freq * 3, t0);
 
-    g2.gain.setValueAtTime(0.14, t0);
-    g3.gain.setValueAtTime(0.055, t0);
-    g3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+    g2.gain.setValueAtTime(0.22, t0);
+    g2.gain.exponentialRampToValueAtTime(0.02, t0 + Math.min(dur, 0.7));
+    g3.gain.setValueAtTime(0.06, t0);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
 
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vol, t0 + 0.014);
+    env.gain.exponentialRampToValueAtTime(vol * 0.42, t0 + 0.28);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-    osc.connect(gain);
-    over2.connect(g2); g2.connect(gain);
-    ping3.connect(g3); g3.connect(gain);
-    gain.connect(audioOut);
+    osc1.connect(env);
+    osc2.connect(g2); g2.connect(env);
+    osc3.connect(g3); g3.connect(env);
+    env.connect(audioOut);
 
-    osc.start(t0); over2.start(t0); ping3.start(t0);
-    osc.stop(t0 + dur + 0.06);
-    over2.stop(t0 + dur + 0.06);
-    ping3.stop(t0 + 0.14);
+    osc1.start(t0); osc2.start(t0); osc3.start(t0);
+    osc1.stop(t0 + dur + 0.05);
+    osc2.stop(t0 + dur + 0.05);
+    osc3.stop(t0 + 0.22);
   }
 
   function playSparkChime() {
+    const ac = ensureAudio();
+    if (!ac) return;
     const f = CHIME_SCALE[(Math.random() * CHIME_SCALE.length) | 0];
-    playBell(f, 0.05, 1.15, 0);
-    playBell(f * 1.5, 0.02, 0.95, 0.06);
+    playToneAt(f * 2, ac.currentTime, 0.05, 0.9);
   }
   function playWishChord(isFinale) {
-    const notes = isFinale ? [N.C5, N.E5, N.G5, N.B5, N.C6] : [N.C5, N.E5, N.G5, N.C6];
-    notes.forEach((f, i) => playBell(f, 0.048, 2.0, i * 0.08));
+    const ac = ensureAudio();
+    if (!ac) return;
+    const notes = isFinale ? [N.F4, N.A4, N.C5, N.E5, N.F5] : [N.F4, N.A4, N.C5, N.F5];
+    notes.forEach((f, i) => playToneAt(f, ac.currentTime + i * 0.075, 0.06, 1.6));
   }
-  function scheduleMusicBox() {
-    if (!soundEnabled) return;
-    const [mel, beats] = ZHIZU_SCORE[melodyStep % ZHIZU_SCORE.length];
-    if (mel) playBell(mel, 0.068, Math.max(1.25, beats * 0.65), 0);
-    melodyStep++;
-    melodyTimer = setTimeout(scheduleMusicBox, beats * BEAT_MS);
+  function pumpMusicBox() {
+    if (!soundEnabled || !audioCtx) return;
+    const lookAhead = 0.22;
+    while (nextNoteTime < audioCtx.currentTime + lookAhead) {
+      const [freq, beats] = ZHIZU_SCORE[melodyStep % ZHIZU_SCORE.length];
+      const stepSec = beats * QUARTER_SEC;
+      if (freq) playToneAt(freq, nextNoteTime, 0.115, Math.max(0.85, stepSec * 1.45));
+      nextNoteTime += stepSec;
+      melodyStep++;
+    }
   }
   function setSound(on, resetSong) {
     soundEnabled = on;
     const btn = document.getElementById('btn-sound');
     btn.setAttribute('aria-pressed', String(on));
-    if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
+    if (schedulerId) { clearInterval(schedulerId); schedulerId = null; }
     if (on) {
+      const ac = ensureAudio();
       if (resetSong) melodyStep = 0;
-      ensureAudio();
-      scheduleMusicBox();
+      if (ac) {
+        nextNoteTime = ac.currentTime + 0.08;
+        pumpMusicBox();
+        schedulerId = setInterval(pumpMusicBox, 50);
+      }
     }
   }
 

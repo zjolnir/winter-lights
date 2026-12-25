@@ -510,7 +510,7 @@ body.wide .hint{max-width:none}
     {
       label: '心愿之一',
       title: '辛苦啦',
-      body: '熬完这五个月的奔波和冷风，真的辛苦你了。接下来不用再硬撑，回家就只管松松气、好好歇着。',
+      body: '熬完这六个月的奔波和冷风，真的辛苦你了。接下来不用再硬撑，回家就只管松松气、好好歇着。',
       h: 0.21,
       angleDeg: -22,
       color: '#f2b866',
@@ -803,56 +803,38 @@ body.wide .hint{max-width:none}
   };
   const CHIME_SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6];
 
-  // 五月天《知足》主歌 + 副歌双声部八音盒乐谱：[主旋律音(可为0休止), 时值(八分音符为单位), 伴奏低音和弦数组]
+  // 五月天《知足》纯主旋律八音盒乐谱（无伴奏）：[主旋律音(0为休止), 时值(八分音符为单位)]
   const BEAT_MS = 385; // ~78 BPM 温柔抒情八音盒速度
   const ZHIZU_SCORE = [
-    // 前奏两拍轻盈分解和弦（C -> G/B 铺垫入场）
-    [N.G4, 1, [N.C4]], [N.C5, 1, null], [N.E5, 1, [N.G4]], [N.G5, 1, null],
-    [N.G4, 1, [N.B3]], [N.B4, 1, null], [N.D5, 2, [N.G4]],
+    // 怎么去拥有 一道彩虹
+    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.G4, 2],
+    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.E5, 3], [0, 2],
 
-    // 怎么去拥有 一道彩虹 (1 7, 1 5, 5, | 1 7, 1 3)
-    [N.C5, 1, [N.C4, N.E4]], [N.B4, 1, null], [N.C5, 1, [N.G4]], [N.G4, 1, null],
-    [N.G4, 2, [N.B3, N.G4]], [N.C5, 1, null], [N.B4, 1, [N.D4]],
-    [N.C5, 1, [N.A3, N.E4]], [N.E5, 3, [N.C4]],
-    [0, 2, [N.E3, N.B3]], [0, 2, [N.G4]],
+    // 怎么去拥抱 一夏天的风
+    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.E4, 2],
+    [N.A4, 1], [N.A4, 1], [N.B4, 1], [N.C5, 1], [N.D5, 3], [0, 2],
 
-    // 怎么去拥抱 一夏天的风 (1 7, 1 5, 3, | 6, 6, 7, 1 2)
-    [N.C5, 1, [N.F3, N.C4]], [N.B4, 1, null], [N.C5, 1, [N.A4]], [N.G4, 1, null],
-    [N.E4, 2, [N.E3, N.C4]], [N.A4, 1, [N.G4]], [N.A4, 1, null],
-    [N.B4, 1, [N.D4, N.F4]], [N.C5, 1, [N.A4]], [N.D5, 2, [N.G3, N.D4]],
-    [0, 2, [N.B3, N.G4]], [0, 2, null],
+    // 天上的星星 笑地上的人
+    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.G4, 1], [N.G4, 2],
+    [N.C5, 1], [N.B4, 1], [N.C5, 1], [N.E5, 1], [N.E5, 3], [0, 2],
 
-    // 天上的星星 笑地上的人 (1 7, 1 5, 5, | 1 7, 1 3 3)
-    [N.C5, 1, [N.C4, N.E4]], [N.B4, 1, null], [N.C5, 1, [N.G4]], [N.G4, 1, null],
-    [N.G4, 2, [N.B3, N.G4]], [N.C5, 1, null], [N.B4, 1, [N.D4]],
-    [N.C5, 1, [N.A3, N.E4]], [N.E5, 1, null], [N.E5, 2, [N.C4]],
-    [0, 2, [N.E3, N.B3]], [0, 2, [N.G4]],
+    // 总是不能懂 不能觉得足够
+    [N.D5, 1], [N.C5, 1], [N.A4, 1], [N.C5, 1], [N.G4, 2],
+    [N.A4, 1], [N.B4, 1], [N.C5, 1], [N.D5, 3], [0, 2],
 
-    // 总是不能懂 不能觉得足够 (2 1 6, 1 5, | 6, 7, 1 2 2)
-    [N.D5, 1, [N.F3, N.C4]], [N.C5, 1, null], [N.A4, 1, [N.F4]], [N.C5, 1, null],
-    [N.G4, 2, [N.E3, N.C4]], [N.A4, 1, [N.G4]], [N.B4, 1, null],
-    [N.C5, 1, [N.D4, N.F4]], [N.D5, 3, [N.G3, N.D4]],
-    [0, 2, [N.B3, N.G4]], [0, 2, null],
+    // 当一阵风吹来 风筝飞上天空
+    [N.E5, 1], [N.F5, 1], [N.G5, 2], [N.G5, 1], [N.C6, 3],
+    [N.B5, 1], [N.A5, 1], [N.G5, 2], [N.G5, 1], [N.E5, 3], [0, 1],
 
-    // 副歌：当一阵风吹来 风筝飞上天空 (3 4 5 5 1' | 7 6 5 5 3)
-    [N.E5, 1, [N.C4, N.G4]], [N.F5, 1, null], [N.G5, 2, [N.E4]],
-    [N.G5, 1, [N.B3, N.G4]], [N.C6, 3, [N.D4]],
-    [N.B5, 1, [N.A3, N.E4]], [N.A5, 1, null], [N.G5, 2, [N.C4]],
-    [N.G5, 1, [N.E3, N.B3]], [N.E5, 3, [N.G4]],
-
-    // 为了你而祈祷 而祝福而感动 (3 3 4 5 5 1' | 1' 7 6 5 3 2)
-    [N.E5, 1, [N.F3, N.C4]], [N.E5, 0.5, null], [N.F5, 0.5, null], [N.G5, 1, [N.A4]], [N.G5, 1, null],
-    [N.C6, 2, [N.E3, N.C4]], [N.C6, 1, [N.G4]], [N.B5, 1, null],
-    [N.A5, 1, [N.D4, N.F4]], [N.G5, 1, [N.A4]], [N.E5, 1, null], [N.D5, 3, [N.G3, N.D4]],
-    [0, 2, [N.B3, N.G4]],
+    // 为了你而祈祷 而祝福而感动
+    [N.E5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.G5, 1], [N.G5, 1], [N.C6, 2],
+    [N.C6, 1], [N.B5, 1], [N.A5, 1], [N.G5, 1], [N.E5, 1], [N.D5, 3], [0, 1.5],
 
     // 终于你身影 消失在人海尽头 才发现笑着哭最痛
-    [N.E5, 1, [N.C4, N.G4]], [N.F5, 1, null], [N.G5, 1, [N.E4]], [N.G5, 1, null],
-    [N.C6, 2, [N.B3, N.G4]], [N.B5, 1, [N.D4]], [N.A5, 1, null],
-    [N.G5, 1, [N.A3, N.E4]], [N.G5, 1, null], [N.E5, 1, [N.C4]], [N.D5, 1, null],
-    [N.C5, 1, [N.F3, N.C4]], [N.D5, 1, null], [N.E5, 1, [N.A4]], [N.F5, 1, null],
-    [N.E5, 1, [N.G3, N.D4]], [N.D5, 1, [N.B3]], [N.C5, 4, [N.C4, N.E4, N.G4]],
-    [0, 4, null]
+    [N.E5, 1], [N.F5, 1], [N.G5, 1], [N.G5, 1], [N.C6, 2],
+    [N.B5, 1], [N.A5, 1], [N.G5, 1], [N.G5, 1], [N.E5, 1], [N.D5, 2],
+    [N.C5, 1], [N.D5, 1], [N.E5, 1], [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 4],
+    [0, 3]
   ];
 
   function ensureAudio() {
@@ -860,18 +842,18 @@ body.wide .hint{max-width:none}
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         audioCtx = new AC();
-        // 温柔低通 + 轻微冬夜空间延迟残响
+        // 温柔低通 + 极轻冬夜残响
         const master = audioCtx.createGain();
-        master.gain.value = 0.85;
+        master.gain.value = 0.88;
         const lpf = audioCtx.createBiquadFilter();
         lpf.type = 'lowpass';
         lpf.frequency.value = 3400;
         const delay = audioCtx.createDelay(0.6);
-        delay.delayTime.value = 0.27;
+        delay.delayTime.value = 0.25;
         const fb = audioCtx.createGain();
-        fb.gain.value = 0.20;
+        fb.gain.value = 0.14;
         const wet = audioCtx.createGain();
-        wet.gain.value = 0.22;
+        wet.gain.value = 0.16;
 
         lpf.connect(master);
         lpf.connect(delay);
@@ -936,9 +918,8 @@ body.wide .hint{max-width:none}
   }
   function scheduleMusicBox() {
     if (!soundEnabled) return;
-    const [mel, beats, bass] = ZHIZU_SCORE[melodyStep % ZHIZU_SCORE.length];
-    if (mel) playBell(mel, 0.056, Math.max(1.25, beats * 0.65), 0);
-    if (bass) bass.forEach((bf, i) => playBell(bf, 0.024, 1.85, i * 0.03));
+    const [mel, beats] = ZHIZU_SCORE[melodyStep % ZHIZU_SCORE.length];
+    if (mel) playBell(mel, 0.068, Math.max(1.25, beats * 0.65), 0);
     melodyStep++;
     melodyTimer = setTimeout(scheduleMusicBox, beats * BEAT_MS);
   }
